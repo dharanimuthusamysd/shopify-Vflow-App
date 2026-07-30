@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopify Orders Manager</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f5f5f5;
+            padding:20px;
+        }
+
+        .box{
+            background:white;
+            padding:15px;
+            border-radius:10px;
+            margin-bottom:15px;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-top:8px;
+            margin-bottom:8px;
+            border:1px solid #ccc;
+            border-radius:6px;
+            box-sizing:border-box;
+        }
+
+        button{
+            padding:10px 15px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        .btn{
+            background:#10b981;
+            color:white;
+        }
+
+        .btn:disabled{
+            background:#ccc;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📦 Shopify Orders</h2>
+
+<input
+    type="text"
+    id="shop"
+    placeholder="store.myshopify.com"
+>
+
+<button onclick="loadOrders()">
+    Load Orders
+</button>
+
+<br><br>
+
+<div id="orders"></div>
+
+<script>
+
+const API =
+    "https://vflow.pro/vbook/orders_api.php";
+
+// =====================================
+// LOAD ORDERS
+// =====================================
+
+async function loadOrders() {
+
+    const shop =
+        document.getElementById('shop').value.trim();
+
+    if (!shop) {
+        alert("Enter shop domain");
+        return;
+    }
+
+    const res = await fetch(
+        `${API}?action=get_orders&shop=${shop}`
+    );
+
+    const data = await res.json();
+
+    if (!data.success) {
+        alert(data.error || "Error");
+        return;
+    }
+
+    const container =
+        document.getElementById('orders');
+
+    container.innerHTML = '';
+
+    data.orders.forEach(order => {
+        
+        
+        // ===============================
+// UTM PARSING (ADD THIS)
+// ===============================
+const utm = {};
+
+if (order.note_attributes) {
+    order.note_attributes.forEach(item => {
+        utm[item.name] = item.value;
+    });
+}
+
+
+        
+        console.log(order);
+
+        const fulfilled =
+            order.fulfillment_status === 'fulfilled';
+
+        container.innerHTML += `
+        
+        
+
+            <div class="box">
+
+                <b>Order:</b>
+                ${order.name}
+                <br><br>
+
+                <b>Customer:</b>
+                ${order.customer?.first_name || 'Guest'}
+                <br><br>
+
+                <b>Total:</b>
+                ₹${order.total_price}
+                <br><br>
+
+                <b>Status:</b>
+                ${order.fulfillment_status || 'unfulfilled'}
+                <br><br>
+                
+                        <!-- ================= UTM ================= -->
+        <b>UTM Source:</b> ${utm.utm_source || '-'}
+        <br><br>
+
+        <b>UTM Medium:</b> ${utm.utm_medium || '-'}
+        <br><br>
+
+        <b>UTM Campaign:</b> ${utm.utm_campaign || '-'}
+        <br><br>
+
+        <b>Full URL:</b> ${utm.full_url || '-'}
+        <br><br>
+
+                <input
+                    type="text"
+                    id="tracking_${order.id}"
+                    placeholder="Tracking Number"
+                >
+
+                <input
+                    type="text"
+                    id="company_${order.id}"
+                    placeholder="Courier Company"
+                >
+
+                <button
+                    class="btn"
+                    onclick="fulfill(${order.id}, this)"
+                    ${fulfilled ? 'disabled' : ''}
+                >
+                    ${fulfilled ? '✔ Fulfilled' : 'Mark as Fulfilled'}
+                </button>
+
+            </div>
+
+        `;
+    });
+}
+
+// =====================================
+// FULFILL ORDER
+// =====================================
+
+async function fulfill(orderId, btn) {
+
+    const shop =
+        document.getElementById('shop').value.trim();
+
+    const tracking =
+        document.getElementById(
+            `tracking_${orderId}`
+        ).value.trim();
+
+    const company =
+        document.getElementById(
+            `company_${orderId}`
+        ).value.trim();
+
+    if (!tracking) {
+        alert("Enter tracking number");
+        return;
+    }
+
+    if (!company) {
+        alert("Enter courier company");
+        return;
+    }
+
+    btn.innerText = "Processing...";
+    btn.disabled = true;
+
+    const res = await fetch(
+        `${API}?action=fulfill_order&shop=${shop}`,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                order_id: orderId,
+
+                tracking_number: tracking,
+
+                company: company
+
+            })
+        }
+    );
+
+    const data = await res.json();
+
+    if (data.success) {
+
+        btn.innerText = "✔ Fulfilled";
+
+        alert("Order fulfilled successfully");
+
+    } else {
+
+        btn.innerText = "Failed";
+
+        btn.disabled = false;
+
+        alert(
+            JSON.stringify(data.error) || "Error"
+        );
+    }
+}
+
+</script>
+
+</body>
+</html>

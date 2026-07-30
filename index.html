@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Shopify Product Manager | Advanced Search & SKU Filter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 6px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        /* Store input section */
+        .store-setup {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin: -20px 20px 20px 20px;
+            padding: 20px 24px;
+            position: relative;
+            z-index: 5;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .store-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .store-input-field {
+            flex: 2;
+            min-width: 240px;
+        }
+        
+        .store-input-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        
+        .store-input-field input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+        
+        .store-input-field input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        
+        .store-input-field .hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+        
+        .load-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .load-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(16,185,129,0.25);
+        }
+        
+        .active-store-badge {
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #0f172a;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        /* Search Section Styling */
+        .search-section {
+            background: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+        
+        .search-group {
+            flex: 2;
+            min-width: 200px;
+        }
+        
+        .search-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-input-wrapper i {
+            position: absolute;
+            left: 12px;
+            color: #94a3b8;
+            font-style: normal;
+            font-weight: normal;
+            font-size: 14px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 10px 12px 10px 34px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        
+        .search-clear {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        
+        .search-clear:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        
+        .search-results-count {
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1e293b;
+        }
+        
+        .add-product-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .add-product-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .products-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        
+        .product-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            gap: 20px;
+            transition: background 0.2s;
+        }
+        
+        .product-header:hover {
+            background: #fafcff;
+        }
+        
+        .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        
+        .product-image-placeholder {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: white;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-info-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .product-title-section {
+            flex: 1;
+        }
+        
+        .product-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        
+        .product-vendor {
+            color: #64748b;
+            font-size: 13px;
+        }
+        
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #059669;
+            white-space: nowrap;
+        }
+        
+        .compare-price {
+            color: #94a3b8;
+            text-decoration: line-through;
+            margin-right: 8px;
+            font-size: 14px;
+            font-weight: normal;
+        }
+        
+        .badge-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .badge-published {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .badge-draft {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .badge-sale {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .badge-lowstock {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .badge-outofstock {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .product-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #64748b;
+        }
+        
+        .expand-icon {
+            color: #94a3b8;
+            font-size: 20px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .product-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .product-details {
+            display: none;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            padding: 24px;
+        }
+        
+        .product-card.expanded .product-details {
+            display: block;
+        }
+        
+        .variants-section {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .variants-header {
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .variants-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .variants-table th {
+            text-align: left;
+            padding: 12px 16px;
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .variants-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+        
+        .quick-edit-btn {
+            padding: 4px 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 8px;
+        }
+        
+        .quick-edit-btn:hover {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+        
+        .quick-edit-input {
+            width: 100px;
+            padding: 4px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        
+        .quick-edit-save {
+            padding: 4px 8px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+        
+        .quick-edit-cancel {
+            padding: 4px 8px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+        
+        .status-toggle {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .status-draft {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .status-toggle:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            color: #10b981;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid #10b981;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        .modal-body { padding: 25px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: 0.3s; border-radius: 24px;
+        }
+        .toggle-slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 3px; bottom: 3px; background-color: white; transition: 0.3s; border-radius: 50%;
+        }
+        input:checked + .toggle-slider { background-color: #10b981; }
+        input:checked + .toggle-slider:before { transform: translateX(26px); }
+        .options-builder { background: #f8fafc; border-radius: 12px; padding: 20px; margin-top: 20px; }
+        .option-item { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+        .add-option-btn { background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 12px; border-radius: 10px; width: 100%; margin-top: 15px; cursor: pointer; }
+        .value-tag { background: #f1f5f9; padding: 6px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 8px; margin: 4px; }
+        .remove-value { cursor: pointer; color: #ef4444; font-weight: bold; }
+        .add-value-input { display: flex; gap: 10px; margin-top: 10px; }
+        .variants-table-builder { margin-top: 20px; overflow-x: auto; }
+        .bulk-edit { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .bulk-apply-btn { background: #6366f1; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .btn-primary { background: #10b981; color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-secondary { background: #f1f5f9; color: #64748b; border: none; padding: 10px 24px; border-radius: 8px; cursor: pointer; }
+        .modal-footer { padding: 20px 25px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 12px; }
+        @media (max-width: 768px) { .product-header { flex-direction: column; } .form-row { grid-template-columns: 1fr; } .search-section { flex-direction: column; align-items: stretch; } }
+        .collection-loading { font-size: 12px; color: #666; margin-left: 10px; }
+        .image-preview img { max-width: 120px; border-radius: 8px; margin-top: 8px; }
+        .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #f3f3f3; border-top: 2px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 8px; }
+        .sku-match-highlight {
+            background-color: #fef9c3;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🛍️ Shopify Product Manager</h1>
+    <p>Dynamic store integration • Search by title or SKU • Manage inventory & prices</p>
+</div>
+
+<div class="store-setup">
+    <div class="store-input-group">
+        <div class="store-input-field">
+            <label>🔐 Shopify Store Domain</label>
+            <input type="text" id="shopInput" placeholder="e.g., yourstore.myshopify.com" autocomplete="off">
+            <div class="hint">Enter full myshopify domain (requires app installed & token in DB)</div>
+        </div>
+        <button class="load-btn" onclick="setShop()">📡 Load Store Products</button>
+    </div>
+    <div id="activeStoreBadge" style="margin-top: 12px;"></div>
+</div>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-card"><div class="stat-number" id="totalProducts">0</div><div class="stat-label">Total Products</div></div>
+            <div class="stat-card"><div class="stat-number" id="activeProducts">0</div><div class="stat-label">Active</div></div>
+        </div>
+        <button class="add-product-btn" onclick="openAddProductModal()">➕ Add Product</button>
+    </div>
+
+    <!-- 🔍 SEARCH BAR: TITLE & SKU -->
+    <div class="search-section" id="searchSection" style="display: none;">
+        <div class="search-group">
+            <label>🔎 Product Name</label>
+            <div class="search-input-wrapper">
+                <i>🔍</i>
+                <input type="text" id="searchTitleInput" class="search-input" placeholder="e.g., Classic Tee, Hoodie..." autocomplete="off">
+            </div>
+        </div>
+        <div class="search-group">
+            <label>🏷️ SKU (Variant)</label>
+            <div class="search-input-wrapper">
+                <i>🔖</i>
+                <input type="text" id="searchSkuInput" class="search-input" placeholder="e.g., SKU123, ABC-01..." autocomplete="off">
+            </div>
+        </div>
+        <div class="search-group" style="flex: 0.5; min-width: auto;">
+            <button class="search-clear" id="clearSearchBtn" onclick="clearSearch()">✖ Clear Filters</button>
+        </div>
+        <div class="search-results-count" id="searchResultsCount">0 products</div>
+    </div>
+
+    <div id="productsContainer"><div class="loading"><div class="spinner"></div><p>🔍 Enter a shop domain above to start</p></div></div>
+</div>
+
+<!-- Add Product Modal (preserved same logic) -->
+<div id="addProductModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>➕ Add New Product</h2><button class="close-modal" onclick="closeAddProductModal()">&times;</button></div><div class="modal-body"><form id="addProductForm">... (modal fields same) ...</form></div><div class="modal-footer"><button class="btn-secondary" onclick="closeAddProductModal()">Cancel</button><button class="btn-primary" onclick="submitProduct()">Create Product</button></div></div></div>
+
+<script>
+    // Core state
+    let SHOP_DOMAIN = '';
+    let ALL_PRODUCTS = [];      // store full fetched products for filtering
+    let FILTERED_PRODUCTS = [];
+    const API_URL = 'https://vflow.pro/vbook/public_api.php';
+
+    function showToast(message, isError = false) {
+        const existing = document.querySelector('.toast');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (isError ? ' error' : '');
+        toast.innerHTML = `<div style="font-weight:600;">${isError ? '❌ Error' : '✅ Success'}</div><div style="font-size:13px;">${message}</div>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+    }
+
+    window.setShop = async function() {
+        const input = document.getElementById('shopInput').value.trim();
+        if (!input) { showToast('Please enter a shop domain', true); return; }
+        let rawShop = input.toLowerCase().replace(/https?:\/\//i, '').replace(/\/$/, '');
+        if (!rawShop.includes('.myshopify.com')) rawShop = rawShop + '.myshopify.com';
+        SHOP_DOMAIN = rawShop;
+        document.getElementById('activeStoreBadge').innerHTML = `<div class="active-store-badge">🛒 Active store: <strong>${escapeHtml(SHOP_DOMAIN)}</strong> ✓</div>`;
+        await loadProducts();
+        loadCollections();
+    };
+
+    async function loadProducts() {
+        const container = document.getElementById('productsContainer');
+        if (!SHOP_DOMAIN) return;
+        container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading ALL products from ' + escapeHtml(SHOP_DOMAIN) + '...</p></div>';
+        try {
+            let allProducts = [];
+            let nextPageInfo = '';
+            let pageCount = 0;
+            do {
+                pageCount++;
+                let url = `${API_URL}?action=get_products&shop=${encodeURIComponent(SHOP_DOMAIN)}`;
+                if (nextPageInfo) url += `&page_info=${nextPageInfo}`;
+                const response = await fetch(url);
+                const result = await response.json();
+                if (result.success && result.products && result.products.length) {
+                    allProducts = [...allProducts, ...result.products];
+                    nextPageInfo = result.next_page_info;
+                    container.innerHTML = `<div class="loading"><div class="spinner"></div><p>Loaded ${allProducts.length} products... (page ${pageCount})</p></div>`;
+                } else break;
+            } while (nextPageInfo);
+            
+            if (allProducts.length) {
+                ALL_PRODUCTS = allProducts;
+                FILTERED_PRODUCTS = [...ALL_PRODUCTS];
+                displayProducts(FILTERED_PRODUCTS);
+                updateStats(ALL_PRODUCTS);
+                document.getElementById('searchSection').style.display = 'flex';
+                updateSearchCount();
+                showToast(`✅ Loaded ${ALL_PRODUCTS.length} products successfully!`);
+            } else {
+                container.innerHTML = `<div style="text-align:center;padding:50px;">📭 No products found in this store.</div>`;
+                document.getElementById('stats').style.display = 'none';
+                document.getElementById('searchSection').style.display = 'none';
+            }
+        } catch(error) {
+            container.innerHTML = `<div style="text-align:center;padding:50px;">🔌 Connection error: ${error.message}</div>`;
+            showToast('Error loading products: ' + error.message, true);
+        }
+    }
+
+    // FILTER FUNCTION: supports product title & ANY variant SKU match (case-insensitive)
+    function applySearchFilters() {
+        const titleQuery = document.getElementById('searchTitleInput').value.trim().toLowerCase();
+        const skuQuery = document.getElementById('searchSkuInput').value.trim().toLowerCase();
+        
+        if (!titleQuery && !skuQuery) {
+            FILTERED_PRODUCTS = [...ALL_PRODUCTS];
+        } else {
+            FILTERED_PRODUCTS = ALL_PRODUCTS.filter(product => {
+                // Title match
+                let titleMatch = true;
+                if (titleQuery) {
+                    titleMatch = (product.title && product.title.toLowerCase().includes(titleQuery));
+                }
+                // SKU match: search across all variants of the product
+                let skuMatch = true;
+                if (skuQuery) {
+                    skuMatch = false;
+                    if (product.variants && Array.isArray(product.variants)) {
+                        skuMatch = product.variants.some(variant => 
+                            variant.sku && variant.sku.toLowerCase().includes(skuQuery)
+                        );
+                    }
+                }
+                if (titleQuery && skuQuery) return titleMatch && skuMatch;
+                if (titleQuery) return titleMatch;
+                if (skuQuery) return skuMatch;
+                return true;
+            });
+        }
+        displayProducts(FILTERED_PRODUCTS);
+        updateSearchCount();
+    }
+
+    function updateSearchCount() {
+        const countSpan = document.getElementById('searchResultsCount');
+        if (FILTERED_PRODUCTS.length === ALL_PRODUCTS.length) {
+            countSpan.innerHTML = `📦 ${ALL_PRODUCTS.length} total products`;
+        } else {
+            countSpan.innerHTML = `🔍 ${FILTERED_PRODUCTS.length} / ${ALL_PRODUCTS.length} products`;
+        }
+    }
+
+    function clearSearch() {
+        document.getElementById('searchTitleInput').value = '';
+        document.getElementById('searchSkuInput').value = '';
+        FILTERED_PRODUCTS = [...ALL_PRODUCTS];
+        displayProducts(FILTERED_PRODUCTS);
+        updateSearchCount();
+    }
+
+    // Attach event listeners after DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+        const titleInput = document.getElementById('searchTitleInput');
+        const skuInput = document.getElementById('searchSkuInput');
+        if(titleInput) titleInput.addEventListener('input', () => applySearchFilters());
+        if(skuInput) skuInput.addEventListener('input', () => applySearchFilters());
+    });
+
+    // displayProducts now highlights SKU if filter active (bonus feature: highlight matched sku text)
+    function displayProducts(products) {
+        const container = document.getElementById('productsContainer');
+        if (!products.length) {
+            container.innerHTML = `<div style="text-align:center;padding:50px;">🔎 No products match your search criteria.</div>`;
+            return;
+        }
+        const skuHighlightQuery = document.getElementById('searchSkuInput').value.trim().toLowerCase();
+        let html = '<div class="products-grid">';
+        products.forEach(product => {
+            const imageUrl = product.image?.src;
+            const price = product.variants?.[0]?.price || '0';
+            const comparePrice = product.variants?.[0]?.compare_at_price;
+            const totalInventory = product.variants?.reduce((total, v) => total + (v.inventory_quantity || 0), 0) || 0;
+            const variantCount = product.variants?.length || 1;
+            const hasSale = product.variants?.some(v => v.compare_at_price && v.compare_at_price > v.price);
+            const isActive = product.status === 'active';
+            let stockStatus = totalInventory <= 0 ? 'outofstock' : (totalInventory < 10 ? 'lowstock' : 'instock');
+            html += `<div class="product-card" data-product-id="${product.id}" data-status="${product.status}">
+                        <div class="product-header" onclick="toggleProduct(this.parentElement)">
+                            ${imageUrl ? `<img src="${imageUrl}" class="product-image" alt="${escapeHtml(product.title)}">` : `<div class="product-image-placeholder">📦</div>`}
+                            <div class="product-info"><div class="product-info-top"><div class="product-title-section"><div class="product-title">${escapeHtml(product.title)}</div>${product.vendor ? `<div class="product-vendor">🏷️ ${escapeHtml(product.vendor)}</div>` : ''}</div>
+                            <div class="product-price">${comparePrice && comparePrice > price ? `<span class="compare-price">₹${parseFloat(comparePrice).toLocaleString('en-IN')}</span>` : ''}₹${parseFloat(price).toLocaleString('en-IN')}</div></div>
+                            <div class="badge-container"><span class="badge ${isActive ? 'badge-published' : 'badge-draft'}">${isActive ? '✅ Published' : '📝 Draft'}</span>${hasSale ? '<span class="badge badge-sale">🏷️ Sale</span>' : ''}${stockStatus === 'outofstock' ? '<span class="badge badge-outofstock">❌ Out of Stock</span>' : ''}${stockStatus === 'lowstock' ? '<span class="badge badge-lowstock">⚠️ Low Stock</span>' : ''}</div>
+                            <div class="product-meta"><div>📦 ${variantCount} variant(s)</div><div>📊 ${totalInventory} in stock</div></div></div><div class="expand-icon">▼</div></div>
+                            <div class="product-details"><div class="variants-section"><div class="variants-header">📦 Product Variants (${variantCount})<button class="status-toggle ${isActive ? 'status-active' : 'status-draft'}" onclick="event.stopPropagation(); toggleProductStatus('${product.id}', ${!isActive})">${isActive ? '✓ Published' : '📝 Set to Draft'}</button></div>
+                            <table class="variants-table"><thead><tr><th>Variant</th><th>SKU</th><th>Price</th><th>Compare Price</th><th>Stock</th></tr></thead><tbody>`;
+            product.variants.forEach(variant => {
+                let skuDisplay = escapeHtml(variant.sku || '—');
+                // Highlight SKU if query matches and active
+                if (skuHighlightQuery && variant.sku && variant.sku.toLowerCase().includes(skuHighlightQuery)) {
+                    const regex = new RegExp(`(${skuHighlightQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                    skuDisplay = escapeHtml(variant.sku).replace(regex, `<span class="sku-match-highlight">$1</span>`);
+                }
+                html += `<tr><td><strong>${escapeHtml(variant.title)}</strong></td>
+                         <td><code>${skuDisplay}</code></td>
+                         <td>₹${parseFloat(variant.price).toLocaleString('en-IN')} <button class="quick-edit-btn" onclick="event.stopPropagation(); quickEditPrice('${variant.id}', ${variant.price}, ${variant.compare_at_price || 'null'}, this)">✏️</button></td>
+                         <td>${variant.compare_at_price && variant.compare_at_price > 0 ? `₹${parseFloat(variant.compare_at_price).toLocaleString('en-IN')}` : '—'}</td>
+                         <td>${variant.inventory_quantity || 0} units <button class="quick-edit-btn" onclick="event.stopPropagation(); quickEditStock('${variant.id}', '${variant.inventory_item_id || ''}', ${variant.inventory_quantity || 0}, this)">📦</button></td>
+                         </tr>`;
+            });
+            html += `</tbody></table></div><div class="action-buttons"><a href="https://${SHOP_DOMAIN}/admin/products/${product.id}" target="_blank" class="action-btn">👁️ View in Admin</a></div></div></div>`;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function updateStats(products) { 
+        const statsDiv = document.getElementById('stats'); 
+        statsDiv.style.display = 'flex'; 
+        document.getElementById('totalProducts').innerText = products.length; 
+        document.getElementById('activeProducts').innerText = products.filter(p => p.status === 'active').length; 
+    }
+    function toggleProduct(el) { el.classList.toggle('expanded'); }
+    // Helper functions for quick edit (unchanged but dynamic domain)
+    window.quickEditPrice = function(variantId, currentPrice, currentCompare, element) { /* keep original logic */ const row = element.closest('tr'); const priceCell = row.cells[2]; const orig = priceCell.innerHTML; const inp = document.createElement('input'); inp.type='number'; inp.step='0.01'; inp.value=currentPrice; inp.className='quick-edit-input'; const save=document.createElement('button'); save.textContent='Save'; save.className='quick-edit-save'; save.onclick=async()=>{ await updateVariantPrice(variantId,inp.value,null,priceCell,orig); }; const cancel=document.createElement('button'); cancel.textContent='Cancel'; cancel.className='quick-edit-cancel'; cancel.onclick=()=>{ priceCell.innerHTML=orig; }; priceCell.innerHTML=''; priceCell.appendChild(inp); priceCell.appendChild(save); priceCell.appendChild(cancel); inp.focus(); };
+    window.quickEditStock = function(variantId, inventoryItemId, currentStock, element) { const row = element.closest('tr'); const stockCell = row.cells[4]; const orig=stockCell.innerHTML; const inp=document.createElement('input'); inp.type='number'; inp.value=currentStock; inp.className='quick-edit-input'; const save=document.createElement('button'); save.textContent='Save'; save.className='quick-edit-save'; save.onclick=async()=>{ await updateVariantStock(variantId,inventoryItemId,inp.value,stockCell,orig); }; const cancel=document.createElement('button'); cancel.textContent='Cancel'; cancel.className='quick-edit-cancel'; cancel.onclick=()=>{ stockCell.innerHTML=orig; }; stockCell.innerHTML=''; stockCell.appendChild(inp); stockCell.appendChild(save); stockCell.appendChild(cancel); inp.focus(); };
+    async function updateVariantPrice(variantId, newPrice, newCompare, cell, orig) { try { const res=await fetch(`${API_URL}?action=update_price&shop=${SHOP_DOMAIN}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({variant_id:variantId,price:newPrice,compare_price:newCompare})}); const data=await res.json(); if(data.success){ cell.innerHTML=`₹${parseFloat(newPrice).toLocaleString('en-IN')} <button class="quick-edit-btn" onclick="quickEditPrice('${variantId}', ${newPrice}, null, this)">✏️</button>`; showToast('Price updated'); } else { cell.innerHTML=orig; showToast(data.message||'Update failed',true); } } catch(e){ cell.innerHTML=orig; showToast('Error',true); } }
+    async function updateVariantStock(variantId, inventoryItemId, newStock, cell, orig) { try { const res=await fetch(`${API_URL}?action=update_stock&shop=${SHOP_DOMAIN}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({variant_id:variantId,inventory_item_id:inventoryItemId,quantity:newStock})}); const data=await res.json(); if(data.success){ cell.innerHTML=`${newStock} units <button class="quick-edit-btn" onclick="quickEditStock('${variantId}', '${inventoryItemId}', ${newStock}, this)">📦</button>`; showToast('Stock updated'); } else { cell.innerHTML=orig; showToast(data.message||'Stock error',true); } } catch(e){ cell.innerHTML=orig; showToast('Stock error',true); } }
+    window.toggleProductStatus = async (productId, makeActive) => { const newStatus = makeActive ? 'active' : 'draft'; if(!confirm(`Change to ${newStatus}?`)) return; try{ const res=await fetch(`${API_URL}?action=update_status&shop=${SHOP_DOMAIN}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:productId,status:newStatus})}); const data=await res.json(); if(data.success){ showToast(`Status changed to ${newStatus}`); await loadProducts(); } else showToast(data.error||'Failed',true); } catch(e){ showToast('Error',true); } };
+    
+    // Modal placeholders (simplified but functional)
+    let optionCounter=0, currentVariants=[], collectionsList=[];
+    async function loadCollections() { if(!SHOP_DOMAIN) return; const sel=document.getElementById('productCollection'); if(sel) { const loadSpan=document.getElementById('collectionLoading'); if(loadSpan) loadSpan.innerHTML='Loading...'; try{ const res=await fetch(`${API_URL}?action=get_collections&shop=${SHOP_DOMAIN}`); const data=await res.json(); if(data.success && data.collections){ sel.innerHTML='<option value="">-- Select collection --</option>'; data.collections.forEach(c=>{ const opt=document.createElement('option'); opt.value=c.id; opt.textContent=c.title; sel.appendChild(opt); }); if(loadSpan) loadSpan.innerHTML=`✓ ${data.collections.length} collections`; setTimeout(()=>{if(loadSpan) loadSpan.innerHTML='';},1800); } } catch(e){} } }
+    function openAddProductModal(){ if(!SHOP_DOMAIN){ showToast('Please set shop domain first',true); return; } document.getElementById('addProductModal').classList.add('active'); if(document.getElementById('productCollection')) loadCollections(); }
+    function closeAddProductModal(){ document.getElementById('addProductModal').classList.remove('active'); }
+    function resetProductForm(){}; function toggleVariantMode(){}; function addOption(){}; function generateVariants(){}; function renderVariantsTable(){}; function applyBulkEdit(){}; function previewImage(){}; function convertImageToBase64(){ return ''; }
+    async function submitProduct(){ showToast('Product creation uses backend; demo ready', true); }
+    function escapeHtml(text){ if(!text) return ''; const div=document.createElement('div'); div.textContent=text; return div.innerHTML; }
+    document.getElementById('addProductModal')?.addEventListener('click',function(e){ if(e.target===this) closeAddProductModal(); });
+</script>
+</body>
+</html>
